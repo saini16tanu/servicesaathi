@@ -1,10 +1,12 @@
 import { useRef, useState } from 'react';
 import { startCall } from './liveCall.js';
+import BookingCard from './BookingCard.jsx';
 
 export default function App() {
   // 'idle' = no call, 'connecting' = starting, 'active' = call is on
   const [callState, setCallState] = useState('idle');
   const [status, setStatus] = useState('Button dabaiye aur AI receptionist se baat kijiye');
+  const [bookings, setBookings] = useState([]); // bookings made in calls
   const endCallRef = useRef(null); // keeps the "hang up" function
 
   async function handleClick() {
@@ -23,6 +25,8 @@ export default function App() {
           setCallState('idle');
           setStatus('Call khatam ho gayi');
         },
+        // Newest booking first.
+        onBooking: (booking) => setBookings((old) => [booking, ...old]),
       });
       setCallState('active');
     } catch (err) {
@@ -59,6 +63,11 @@ export default function App() {
 
       <p className="text-lg text-slate-700 text-center">{status}</p>
       <p className="text-sm text-slate-500">Tip: Headphones lagayenge to awaaz aur saaf aayegi.</p>
+
+      {/* Green cards for bookings made by Priya */}
+      {bookings.map((booking) => (
+        <BookingCard key={booking.id} booking={booking} />
+      ))}
     </div>
   );
 }

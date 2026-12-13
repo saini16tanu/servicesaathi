@@ -1,0 +1,21 @@
+// Shape of one booking saved in MongoDB (collection: "bookings").
+import mongoose from 'mongoose';
+
+const bookingSchema = new mongoose.Schema(
+  {
+    name: { type: String, required: true },
+    phone: { type: String, required: true }, // 10-digit mobile number
+    vehicleType: { type: String, enum: ['bike', 'scooter', 'car'], required: true },
+    vehicleModel: { type: String, required: true }, // e.g. "Hero Splendor", "Maruti Swift"
+    service: { type: String, required: true },
+    date: { type: String, required: true }, // "YYYY-MM-DD", kept as text to avoid timezone mix-ups
+    time: { type: String, required: true }, // slot start time, e.g. "10:00"
+    status: { type: String, default: 'confirmed' },
+  },
+  {
+    timestamps: { createdAt: true, updatedAt: false }, // adds createdAt automatically
+    collection: 'bookings',
+  }
+);
+
+export default mongoose.model('Booking', bookingSchema);

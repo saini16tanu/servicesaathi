@@ -1,0 +1,113 @@
+// Booking rules: which slots are free, and saving a new booking.
+// Messages are in English because they go to Gemini, and Priya explains them in Hindi.
+
+import Booking from './models/Booking.js';
+import { centre, allSlots, priceListFor } from './data/serviceCentre.js';
+import { todayInIndia, hourNowInIndia, isValidDate, dayName, addDays } from './dates.js';
+
+const MAX_DAYS_AHEAD = 30; // customers can book up to 30 days in advance
+
+// Returns an error message if we cannot book on this date, otherwise null.
+function checkDate(date) {
+  if (!isValidDate(date)) return 'Invalid date. Use YYYY-MM-DD format.';
+  const today = todayInIndia();
+  if (date < today) return 'This date is in the past.';
+  if (date > addDays(today, MAX_DAYS_AHEAD)) return `Bookings are open only for the next ${MAX_DAYS_AHEAD} days.`;
+  if (dayName(date) === centre.closedDay) return `The service centre is closed on ${centre.closedDay}.`;
+  return null;
+}
+
+// Slot is already over if the date is today and its hour has started.
+function isPastSlot(date, time) {
+  return date === todayInIndia() && Number(time.slice(0, 2)) <= hourNowInIndia();
+}
+
+// Tool 1: check_available_slots(date)
+export async function getAvailableSlots(date) {
+  const error = checkDate(date);
+  if (error) return { date, available: false, reason: error };
+
+  // Count confirmed bookings in each slot of that day.
+  const bookings = await Booking.find({ date, status: 'confirmed' });
+  const count = {};
+  for (const b of bookings) count[b.time] = (count[b.time] || 0) + 1;
+
+  const freeSlots = allSlots.filter(
+    (time) => (count[time] || 0) < centre.maxVehiclesPerSlot && !isPastSlot(date, time)
+  );
+
+  if (freeSlots.length === 0) {
+    // Either today's time is over, or every slot already has 2 vehicles.
+    const todayOver = allSlots.every((time) => isPastSlot(date, time));
+    const reason = todayOver ? 'No more slots left today. Please choose another day.' : 'All slots are full on this day.';
+    return { date, day: dayName(date), available: false, reason };
+  }
+  return { date, day: dayName(date), available: true, freeSlots };
+}
+
+// Tool 2: book_appointment(...)
+export async function createBooking(input) {
+  const { name, vehicleModel, service, date, time } = input;
+  const vehicleType = String(input.vehicleType || '').toLowerCase();
+
+  // Keep only digits, then remove +91 or a leading 0.
+  let phone = String(input.phone || '').replace(/\D/g, '');
+  if (phone.length === 12 && phone.startsWith('91')) phone = phone.slice(2);
+  if (phone.length === 11 && phone.startsWith('0')) phone = phone.slice(1);
+
+  // Check every field one by one.
+  if (!name?.trim()) return fail('Customer name is missing.');
+  if (!/^[6-9]\d{9}$/.test(phone)) return fail('Phone number must be a valid 10-digit Indian mobile number.');
+  if (!['bike', 'scooter', 'car'].includes(vehicleType)) return fail('Vehicle type must be bike, scooter or car.');
+  if (!vehicleModel?.trim()) return fail('Vehicle model is missing.');
+
+  const serviceInfo = priceListFor(vehicleType).find((s) => s.name === service);
+  if (!serviceInfo) return fail(`"${service}" is not available for ${vehicleType}.`);
+
+  const dateError = checkDate(date);
+  if (dateError) return fail(dateError);
+
+  if (!allSlots.includes(time)) {
+    return fail(`Invalid time. Slots are every hour from ${allSlots[0]} to ${allSlots.at(-1)}.`);
+  }
+  if (isPastSlot(date, time)) return fail('This time slot has already passed today.');
+
+  // Is the slot full?
+  const alreadyBooked = await Booking.countDocuments({ date, time, status: 'confirmed' });
+  if (alreadyBooked >= centre.maxVehiclesPerSlot) {
+    return fail('This slot is full. Please check other available slots.');
+  }
+
+  // All good, save it.
+  const booking = await Booking.create({
+    name: name.trim(),
+    phone,
+    vehicleType,
+    vehicleModel: vehicleModel.trim(),
+    service,
+    date,
+    time,
+    status: 'confirmed',
+  });
+
+  return {
+    success: true,
+    booking: {
+      id: booking._id.toString(),
+      name: booking.name,
+      phone: booking.phone,
+      vehicleType: booking.vehicleType,
+      vehicleModel: booking.vehicleModel,
+      service: booking.service,
+      price: serviceInfo.price,
+      date: booking.date,
+      day: dayName(booking.date),
+      time: booking.time,
+      status: booking.status,
+    },
+  };
+}
+
+function fail(error) {
+  return { success: false, error };
+}

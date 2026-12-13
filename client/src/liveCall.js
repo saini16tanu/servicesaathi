@@ -4,8 +4,9 @@
 import { GoogleGenAI, Modality } from '@google/genai';
 import { startMic } from './audio/mic.js';
 import { createPlayer } from './audio/player.js';
+import { runTool } from './tools.js';
 
-export async function startCall({ onStatus, onEnd }) {
+export async function startCall({ onStatus, onEnd, onBooking }) {
   // 1. Ask our own server for a short-lived token (the real API key never comes here).
   const res = await fetch('/api/token');
   if (!res.ok) throw new Error('Server se token nahi mila. Kya server chal raha hai?');
@@ -34,6 +35,12 @@ export async function startCall({ onStatus, onEnd }) {
       onopen: () => onStatus('Connected'),
 
       onmessage: (message) => {
+        // Gemini wants us to run a tool (check slots / book appointment).
+        if (message.toolCall) {
+          handleToolCalls(message.toolCall.functionCalls || []);
+          return;
+        }
+
         const content = message.serverContent;
         if (!content) return;
 
@@ -63,6 +70,25 @@ export async function startCall({ onStatus, onEnd }) {
       },
     },
   });
+
+  // Run each tool Gemini asked for, then send all results back in one reply.
+  async function handleToolCalls(calls) {
+    const functionResponses = [];
+    for (const call of calls) {
+      onStatus(call.name === 'book_appointment' ? 'Booking ho rahi hai...' : 'Slots check ho rahe hain...');
+      const result = await runTool(call.name, call.args);
+
+      // Show the green card on the page when a booking is saved.
+      if (call.name === 'book_appointment' && result.success) {
+        onBooking(result.booking);
+      }
+      functionResponses.push({ id: call.id, name: call.name, response: result });
+    }
+
+    if (ended) return; // call was closed while we were waiting
+    session.sendToolResponse({ functionResponses });
+    onStatus('Call chal rahi hai... boliye!');
+  }
 
   // 3. Start the mic and send every chunk to Gemini.
   try {
