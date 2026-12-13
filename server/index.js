@@ -14,9 +14,14 @@ import { getAvailableSlots, createBooking } from './booking.js';
 import { saveCall } from './calls.js';
 import { login } from './auth.js';
 import ownerRoutes from './ownerRoutes.js';
+import { tokenLimit, callLogLimit, bookingLimit, loginLimit } from './rateLimits.js';
 
 const app = express();
 app.use(express.json()); // lets us read JSON sent by the browser
+
+// When deployed behind a hosting proxy (Render, Railway, etc.), set TRUST_PROXY=1 in .env
+// so the rate limits see the real visitor IP and not the proxy's IP.
+if (process.env.TRUST_PROXY) app.set('trust proxy', Number(process.env.TRUST_PROXY));
 
 // Not 5000: on Mac, port 5000 is already used by AirPlay Receiver.
 const PORT = 5001;
@@ -50,7 +55,7 @@ app.get('/api/centre', (req, res) => {
 });
 
 // The browser calls this when the user presses "Call AI".
-app.get('/api/token', async (req, res) => {
+app.get('/api/token', tokenLimit, async (req, res) => {
   try {
     const now = Date.now();
 
@@ -98,7 +103,7 @@ app.get('/api/slots', async (req, res) => {
 });
 
 // Tool 2: save a booking.
-app.post('/api/bookings', async (req, res) => {
+app.post('/api/bookings', bookingLimit, async (req, res) => {
   try {
     const result = await createBooking(req.body || {});
     if (result.success) console.log('New booking:', result.booking.name, result.booking.date, result.booking.time);
@@ -110,7 +115,7 @@ app.post('/api/bookings', async (req, res) => {
 });
 
 // The browser sends the transcript here when a call ends.
-app.post('/api/calls', async (req, res) => {
+app.post('/api/calls', callLogLimit, async (req, res) => {
   try {
     const result = await saveCall(req.body || {});
     if (result.success) console.log('Call saved:', result.leadType, '-', result.summary);
@@ -122,7 +127,7 @@ app.post('/api/calls', async (req, res) => {
 });
 
 // Owner login: gives back a JWT. See auth.js.
-app.post('/api/login', login);
+app.post('/api/login', loginLimit, login);
 
 // All owner dashboard APIs (protected by JWT). See ownerRoutes.js.
 app.use('/api/owner', ownerRoutes);

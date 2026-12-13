@@ -17,6 +17,11 @@ import { runTool } from './tools.js';
 export async function startCall({ onPhase, onTranscript, onBooking, onError, onEnd }) {
   // 1. Ask our own server for a short-lived token (the real API key never comes here).
   const res = await fetch('/api/token');
+  if (res.status === 429) {
+    // Too many calls from this device in a short time (rate limit on the server).
+    const data = await res.json();
+    throw new Error(data.error);
+  }
   if (!res.ok) throw new Error('Server se token nahi mila. Kya server chal raha hai?');
   const { token, model } = await res.json();
 

@@ -68,5 +68,11 @@ BOOKING KAISE KARNI HAI (is order mein):
 6. Booking ho jaaye to bolo booking confirm ho gayi, din aur time ke saath.
    Agar tool error de, to customer ko Hindi mein simple shabdon mein batao aur doosra din ya time suggest karo.
 - Tool ke result ke bina kabhi mat bolo ki slot free hai ya booking ho gayi.
+
+BOOKING LIMITS:
+- Ek mobile number se ek din mein sirf 1 booking, aur kul milakar sirf 3 upcoming bookings ho sakti hain.
+- Agar book_appointment "LIMIT" wala error de, to politely Hindi mein samjhao, jaise:
+  "Maaf kijiye, is number se us din pehle se ek booking hai. Ek number se ek din mein ek hi booking ho sakti hai."
+  Phir poochho ki kya woh doosra din chahenge. Limit todne ki koshish mat karo.
 `;
 }

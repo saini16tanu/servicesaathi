@@ -7,6 +7,12 @@ import { todayInIndia, hourNowInIndia, isValidDate, dayName, addDays } from './d
 
 const MAX_DAYS_AHEAD = 30; // customers can book up to 30 days in advance
 
+// Limits per phone number, so one person cannot block many slots.
+// Customers do not log in, so anyone can call and give any number.
+// In a real product we would also verify the phone number with an OTP (SMS code) before booking.
+const MAX_BOOKINGS_PER_DAY = 1;
+const MAX_UPCOMING_BOOKINGS = 3;
+
 // Returns an error message if we cannot book on this date, otherwise null.
 function checkDate(date) {
   if (!isValidDate(date)) return 'Invalid date. Use YYYY-MM-DD format.';
@@ -71,6 +77,16 @@ export async function createBooking(input) {
     return fail(`Invalid time. Slots are every hour from ${allSlots[0]} to ${allSlots.at(-1)}.`);
   }
   if (isPastSlot(date, time)) return fail('This time slot has already passed today.');
+
+  // Phone number limits (cancelled bookings do not count).
+  const sameDay = await Booking.countDocuments({ phone, date, status: { $ne: 'cancelled' } });
+  if (sameDay >= MAX_BOOKINGS_PER_DAY) {
+    return fail(`LIMIT: This phone number already has a booking on ${date}. Only ${MAX_BOOKINGS_PER_DAY} booking per number per day is allowed.`);
+  }
+  const upcoming = await Booking.countDocuments({ phone, date: { $gte: todayInIndia() }, status: 'confirmed' });
+  if (upcoming >= MAX_UPCOMING_BOOKINGS) {
+    return fail(`LIMIT: This phone number already has ${MAX_UPCOMING_BOOKINGS} upcoming bookings, which is the maximum. A new booking can be made after one is completed or cancelled.`);
+  }
 
   // Is the slot full?
   const alreadyBooked = await Booking.countDocuments({ date, time, status: { $ne: 'cancelled' } });
