@@ -27,7 +27,7 @@ export default function BookingsTable({ bookings, filter, onFilterChange, onStat
               key={f.value}
               onClick={() => onFilterChange(f.value)}
               className={`rounded-md px-3 py-1 text-sm font-medium ${
-                filter === f.value ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'
+                filter === f.value ? 'bg-white text-brand-700 shadow-sm' : 'text-slate-500 hover:text-slate-800'
               }`}
             >
               {f.label}

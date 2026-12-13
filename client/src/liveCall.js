@@ -1,13 +1,20 @@
 // One voice call with the Gemini Live API.
 // Flow: get token from our server -> connect to Gemini -> send mic audio -> play AI audio.
 // When the call ends, the transcript is sent to the server to make a call log.
+//
+// The page gets updates through these callbacks:
+//   onPhase("listening" | "speaking" | "working")  - what Priya is doing right now
+//   onTranscript([{ speaker, text }])               - the live chat text
+//   onBooking(booking)                              - a booking was saved
+//   onError(message)                                - something went wrong
+//   onEnd()                                         - call is over
 
 import { GoogleGenAI, Modality } from '@google/genai';
 import { startMic } from './audio/mic.js';
 import { createPlayer } from './audio/player.js';
 import { runTool } from './tools.js';
 
-export async function startCall({ onStatus, onEnd, onBooking }) {
+export async function startCall({ onPhase, onTranscript, onBooking, onError, onEnd }) {
   // 1. Ask our own server for a short-lived token (the real API key never comes here).
   const res = await fetch('/api/token');
   if (!res.ok) throw new Error('Server se token nahi mila. Kya server chal raha hai?');
@@ -15,9 +22,22 @@ export async function startCall({ onStatus, onEnd, onBooking }) {
 
   // 2. Use the token like an API key. It only works for this one Live call.
   const ai = new GoogleGenAI({ apiKey: token, httpOptions: { apiVersion: 'v1beta' } });
-  const player = createPlayer();
   let stopMic = null;
   let ended = false;
+
+  // What is Priya doing? "working" (running a tool) is shown first, then speaking, else listening.
+  let speaking = false;
+  let working = false;
+  function updatePhase() {
+    if (ended) return;
+    onPhase(working ? 'working' : speaking ? 'speaking' : 'listening');
+  }
+
+  // The player tells us when Priya's voice starts and stops.
+  const player = createPlayer((isSpeaking) => {
+    speaking = isSpeaking;
+    updatePhase();
+  });
 
   // For the call log.
   const startedAt = Date.now();
@@ -30,6 +50,7 @@ export async function startCall({ onStatus, onEnd, onBooking }) {
     const last = transcript[transcript.length - 1];
     if (last && last.speaker === speaker) last.text += text;
     else transcript.push({ speaker, text });
+    onTranscript(transcript.map((line) => ({ ...line }))); // send a fresh copy so React re-renders
   }
 
   // Clean up everything when the call ends (by us or by Gemini).
@@ -58,11 +79,9 @@ export async function startCall({ onStatus, onEnd, onBooking }) {
 
   const session = await ai.live.connect({
     model,
-    // Receptionist prompt and voice are already locked inside the token by the server.
+    // Receptionist prompt, voice, tools and transcription are locked inside the token by the server.
     config: { responseModalities: [Modality.AUDIO] },
     callbacks: {
-      onopen: () => onStatus('Connected'),
-
       onmessage: (message) => {
         // Gemini wants us to run a tool (check slots / book appointment).
         if (message.toolCall) {
@@ -94,7 +113,7 @@ export async function startCall({ onStatus, onEnd, onBooking }) {
 
       onerror: (e) => {
         console.error('Live API error:', e);
-        onStatus('Error: ' + (e.message || 'connection problem'));
+        onError('Connection problem: ' + (e.message || 'please try again'));
       },
 
       onclose: (e) => {
@@ -106,9 +125,11 @@ export async function startCall({ onStatus, onEnd, onBooking }) {
 
   // Run each tool Gemini asked for, then send all results back in one reply.
   async function handleToolCalls(calls) {
+    working = true;
+    updatePhase();
+
     const functionResponses = [];
     for (const call of calls) {
-      onStatus(call.name === 'book_appointment' ? 'Booking ho rahi hai...' : 'Slots check ho rahe hain...');
       const result = await runTool(call.name, call.args);
 
       // Show the green card on the page when a booking is saved.
@@ -119,9 +140,10 @@ export async function startCall({ onStatus, onEnd, onBooking }) {
       functionResponses.push({ id: call.id, name: call.name, response: result });
     }
 
+    working = false;
+    updatePhase();
     if (ended) return; // call was closed while we were waiting
     session.sendToolResponse({ functionResponses });
-    onStatus('Call chal rahi hai... boliye!');
   }
 
   // 3. Start the mic and send every chunk to Gemini.
@@ -139,7 +161,7 @@ export async function startCall({ onStatus, onEnd, onBooking }) {
 
   // 4. Tell the AI a customer has called, so it greets first.
   session.sendRealtimeInput({ text: 'Ek customer ne abhi call kiya hai. Unhe greet karo.' });
-  onStatus('Call chal rahi hai... boliye!');
+  updatePhase();
 
   // Return a function the page can use to hang up.
   return function endCall() {

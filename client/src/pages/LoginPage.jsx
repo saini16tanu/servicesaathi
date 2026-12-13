@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router';
 import { getToken, login } from '../ownerApi.js';
+import Logo from '../components/Logo.jsx';
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -30,8 +31,9 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-100 p-6">
       <form onSubmit={handleSubmit} className="w-full max-w-sm rounded-2xl bg-white p-8 shadow-md">
-        <h1 className="text-2xl font-bold text-slate-800">Owner Login</h1>
-        <p className="mt-1 mb-6 text-sm text-slate-500">ServiceSaathi · Sharma Auto Service, Hapur</p>
+        <Logo title="ServiceSaathi" subtitle="Sharma Auto Service, Hapur" />
+        <h1 className="mt-6 text-2xl font-bold text-slate-800">Owner Login</h1>
+        <p className="mt-1 mb-6 text-sm text-slate-500">Bookings aur call logs dekhne ke liye login karein</p>
 
         <label className="block text-sm font-medium text-slate-700">Email</label>
         <input
@@ -39,7 +41,7 @@ export default function LoginPage() {
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="mt-1 mb-4 w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-slate-500 focus:outline-none"
+          className="mt-1 mb-4 w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-brand-500 focus:outline-none"
         />
 
         <label className="block text-sm font-medium text-slate-700">Password</label>
@@ -48,7 +50,7 @@ export default function LoginPage() {
           required
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="mt-1 mb-4 w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-slate-500 focus:outline-none"
+          className="mt-1 mb-4 w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-brand-500 focus:outline-none"
         />
 
         {error && <p className="mb-4 text-sm text-red-600">{error}</p>}
@@ -56,7 +58,7 @@ export default function LoginPage() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full rounded-lg bg-slate-800 py-2 font-semibold text-white hover:bg-slate-900 disabled:opacity-60"
+          className="w-full rounded-lg bg-brand-600 py-2 font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
         >
           {loading ? 'Logging in...' : 'Login'}
         </button>

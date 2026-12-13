@@ -1,1 +1,25 @@
 @import "tailwindcss";
+
+@theme {
+  /* Main brand colour (orange, good for an auto workshop).
+     Change these values to re-colour the whole site. Use it as bg-brand-600, text-brand-700, etc. */
+  --color-brand-50: #fff7ed;
+  --color-brand-100: #ffedd5;
+  --color-brand-200: #fed7aa;
+  --color-brand-500: #f97316;
+  --color-brand-600: #ea580c;
+  --color-brand-700: #c2410c;
+  --color-brand-900: #7c2d12;
+
+  /* Sound wave animation: each bar grows and shrinks. Use as "animate-wave". */
+  --animate-wave: wave 0.9s ease-in-out infinite;
+  @keyframes wave {
+    0%, 100% { transform: scaleY(0.3); }
+    50% { transform: scaleY(1); }
+  }
+}
+
+/* Smooth scrolling for the "Prices" and "Timings" links in the top menu. */
+html {
+  scroll-behavior: smooth;
+}

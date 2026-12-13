@@ -9,6 +9,7 @@ import mongoose from 'mongoose';
 import { GoogleGenAI, Modality } from '@google/genai';
 import { MODEL, VOICE, buildSystemPrompt } from './receptionist.js';
 import { tools } from './tools.js';
+import { centre, services } from './data/serviceCentre.js';
 import { getAvailableSlots, createBooking } from './booking.js';
 import { saveCall } from './calls.js';
 import { login } from './auth.js';
@@ -40,6 +41,12 @@ const ai = new GoogleGenAI({
 // Simple check to see if the server is running.
 app.get('/api/health', (req, res) => {
   res.json({ ok: true });
+});
+
+// Public info for the landing page: name, address, timings and price list.
+app.get('/api/centre', (req, res) => {
+  const { name, city, address, openHour, closeHour, closedDay } = centre;
+  res.json({ name, city, address, openHour, closeHour, closedDay, services });
 });
 
 // The browser calls this when the user presses "Call AI".

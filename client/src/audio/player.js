@@ -1,6 +1,7 @@
 // Speaker: plays the AI's voice. Gemini sends 16-bit PCM audio at 24000 Hz.
+// onSpeakingChange(true/false) tells the page when Priya starts or stops talking.
 
-export function createPlayer() {
+export function createPlayer(onSpeakingChange = () => {}) {
   const context = new AudioContext({ sampleRate: 24000 });
   let nextStartTime = 0; // when the next piece of audio should start
   const playing = new Set(); // pieces that are playing or waiting
@@ -27,8 +28,12 @@ export function createPlayer() {
     source.start(nextStartTime);
     nextStartTime += buffer.duration;
 
+    if (playing.size === 0) onSpeakingChange(true); // first piece -> Priya started talking
     playing.add(source);
-    source.onended = () => playing.delete(source);
+    source.onended = () => {
+      playing.delete(source);
+      if (playing.size === 0) onSpeakingChange(false); // last piece finished
+    };
   }
 
   // Used when the user interrupts: stop the AI's voice immediately.
@@ -36,6 +41,7 @@ export function createPlayer() {
     playing.forEach((source) => source.stop());
     playing.clear();
     nextStartTime = 0;
+    onSpeakingChange(false);
   }
 
   function close() {

@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router';
 import { ownerFetch, logout } from '../ownerApi.js';
 import BookingsTable from '../components/BookingsTable.jsx';
 import CallsList from '../components/CallsList.jsx';
+import Logo from '../components/Logo.jsx';
 
 function StatCard({ label, value, note }) {
   return (
@@ -64,15 +65,12 @@ export default function Dashboard() {
       {/* Top bar */}
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between p-4">
-          <div>
-            <h1 className="text-xl font-bold text-slate-800">ServiceSaathi Dashboard</h1>
-            <p className="text-sm text-slate-500">Sharma Auto Service, Hapur</p>
-          </div>
+          <Logo title="ServiceSaathi Dashboard" subtitle="Sharma Auto Service, Hapur" />
           <div className="flex gap-2">
             <button onClick={refresh} className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50">
               Refresh
             </button>
-            <button onClick={handleLogout} className="rounded-lg bg-slate-800 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-900">
+            <button onClick={handleLogout} className="rounded-lg bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700">
               Logout
             </button>
           </div>
