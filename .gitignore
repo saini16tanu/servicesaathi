@@ -1,0 +1,11 @@
+# Secrets - never push these
+.env
+.env.local
+
+# Installed packages
+node_modules/
+
+# Build output and logs
+dist/
+*.log
+.DS_Store

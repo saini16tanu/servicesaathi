@@ -1,0 +1,89 @@
+// One voice call with the Gemini Live API.
+// Flow: get token from our server -> connect to Gemini -> send mic audio -> play AI audio.
+
+import { GoogleGenAI, Modality } from '@google/genai';
+import { startMic } from './audio/mic.js';
+import { createPlayer } from './audio/player.js';
+
+export async function startCall({ onStatus, onEnd }) {
+  // 1. Ask our own server for a short-lived token (the real API key never comes here).
+  const res = await fetch('/api/token');
+  if (!res.ok) throw new Error('Server se token nahi mila. Kya server chal raha hai?');
+  const { token, model } = await res.json();
+
+  // 2. Use the token like an API key. It only works for this one Live call.
+  const ai = new GoogleGenAI({ apiKey: token, httpOptions: { apiVersion: 'v1beta' } });
+  const player = createPlayer();
+  let stopMic = null;
+  let ended = false;
+
+  // Clean up everything when the call ends (by us or by Gemini).
+  function cleanup() {
+    if (ended) return;
+    ended = true;
+    if (stopMic) stopMic();
+    player.close();
+    onEnd();
+  }
+
+  const session = await ai.live.connect({
+    model,
+    // Receptionist prompt and voice are already locked inside the token by the server.
+    config: { responseModalities: [Modality.AUDIO] },
+    callbacks: {
+      onopen: () => onStatus('Connected'),
+
+      onmessage: (message) => {
+        const content = message.serverContent;
+        if (!content) return;
+
+        // User started speaking while AI was talking -> stop AI voice right away.
+        if (content.interrupted) {
+          player.stopAll();
+          return;
+        }
+
+        // AI audio comes in small pieces. Play each one.
+        const parts = content.modelTurn?.parts || [];
+        for (const part of parts) {
+          if (part.inlineData?.data) {
+            player.play(part.inlineData.data);
+          }
+        }
+      },
+
+      onerror: (e) => {
+        console.error('Live API error:', e);
+        onStatus('Error: ' + (e.message || 'connection problem'));
+      },
+
+      onclose: (e) => {
+        console.log('Call closed:', e.reason);
+        cleanup();
+      },
+    },
+  });
+
+  // 3. Start the mic and send every chunk to Gemini.
+  try {
+    stopMic = await startMic((base64, sampleRate) => {
+      session.sendRealtimeInput({
+        audio: { data: base64, mimeType: `audio/pcm;rate=${sampleRate}` },
+      });
+    });
+  } catch (err) {
+    // For example: user clicked "Block" on the mic permission popup.
+    session.close();
+    throw new Error('Microphone nahi mila ya permission nahi di: ' + err.message);
+  }
+
+  // 4. Tell the AI a customer has called, so it greets first.
+  session.sendRealtimeInput({ text: 'Ek customer ne abhi call kiya hai. Unhe greet karo.' });
+  onStatus('Call chal rahi hai... boliye!');
+
+  // Return a function the page can use to hang up.
+  return function endCall() {
+    session.close();
+    cleanup();
+  };
+}
