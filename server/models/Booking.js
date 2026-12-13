@@ -8,6 +8,7 @@ const bookingSchema = new mongoose.Schema(
     vehicleType: { type: String, enum: ['bike', 'scooter', 'car'], required: true },
     vehicleModel: { type: String, required: true }, // e.g. "Hero Splendor", "Maruti Swift"
     service: { type: String, required: true },
+    price: Number, // price in rupees at the time of booking
     date: { type: String, required: true }, // "YYYY-MM-DD", kept as text to avoid timezone mix-ups
     time: { type: String, required: true }, // slot start time, e.g. "10:00"
     status: { type: String, default: 'confirmed' },

@@ -27,8 +27,8 @@ export async function getAvailableSlots(date) {
   const error = checkDate(date);
   if (error) return { date, available: false, reason: error };
 
-  // Count confirmed bookings in each slot of that day.
-  const bookings = await Booking.find({ date, status: 'confirmed' });
+  // Count bookings in each slot of that day (cancelled ones free the place).
+  const bookings = await Booking.find({ date, status: { $ne: 'cancelled' } });
   const count = {};
   for (const b of bookings) count[b.time] = (count[b.time] || 0) + 1;
 
@@ -73,7 +73,7 @@ export async function createBooking(input) {
   if (isPastSlot(date, time)) return fail('This time slot has already passed today.');
 
   // Is the slot full?
-  const alreadyBooked = await Booking.countDocuments({ date, time, status: 'confirmed' });
+  const alreadyBooked = await Booking.countDocuments({ date, time, status: { $ne: 'cancelled' } });
   if (alreadyBooked >= centre.maxVehiclesPerSlot) {
     return fail('This slot is full. Please check other available slots.');
   }
@@ -85,6 +85,7 @@ export async function createBooking(input) {
     vehicleType,
     vehicleModel: vehicleModel.trim(),
     service,
+    price: serviceInfo.price,
     date,
     time,
     status: 'confirmed',
@@ -99,7 +100,7 @@ export async function createBooking(input) {
       vehicleType: booking.vehicleType,
       vehicleModel: booking.vehicleModel,
       service: booking.service,
-      price: serviceInfo.price,
+      price: booking.price,
       date: booking.date,
       day: dayName(booking.date),
       time: booking.time,

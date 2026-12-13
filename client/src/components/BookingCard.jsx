@@ -1,18 +1,5 @@
 // Small green card that shows one confirmed booking.
-
-// "14:00" -> "2:00 PM"
-function formatTime(time) {
-  const hour = Number(time.slice(0, 2));
-  const suffix = hour >= 12 ? 'PM' : 'AM';
-  return `${hour % 12 || 12}:00 ${suffix}`;
-}
-
-// "2026-12-14" -> "Mon, 14 Dec 2026"
-function formatDate(date) {
-  return new Date(date + 'T00:00:00').toLocaleDateString('en-IN', {
-    weekday: 'short', day: 'numeric', month: 'short', year: 'numeric',
-  });
-}
+import { formatDate, formatTime } from '../format.js';
 
 export default function BookingCard({ booking }) {
   return (

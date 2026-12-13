@@ -1,6 +1,7 @@
 // ServiceSaathi server.
 // 1. Keeps the Gemini API key safe and gives the browser a short-lived token.
 // 2. Gives APIs to check free slots and save bookings in MongoDB.
+// 3. Saves call logs with an AI summary, and gives owner login + dashboard APIs.
 
 import 'dotenv/config'; // reads server/.env into process.env
 import express from 'express';
@@ -9,7 +10,9 @@ import { GoogleGenAI, Modality } from '@google/genai';
 import { MODEL, VOICE, buildSystemPrompt } from './receptionist.js';
 import { tools } from './tools.js';
 import { getAvailableSlots, createBooking } from './booking.js';
-import Booking from './models/Booking.js';
+import { saveCall } from './calls.js';
+import { login } from './auth.js';
+import ownerRoutes from './ownerRoutes.js';
 
 const app = express();
 app.use(express.json()); // lets us read JSON sent by the browser
@@ -18,9 +21,14 @@ app.use(express.json()); // lets us read JSON sent by the browser
 const PORT = 5001;
 
 // Stop early with a clear message if a value is missing.
-if (!process.env.GEMINI_API_KEY || !process.env.MONGODB_URI) {
-  console.error('GEMINI_API_KEY or MONGODB_URI is empty. Please fill them in server/.env');
-  process.exit(1);
+for (const name of ['GEMINI_API_KEY', 'MONGODB_URI', 'JWT_SECRET']) {
+  if (!process.env[name]) {
+    console.error(`${name} is empty. Please fill it in server/.env`);
+    process.exit(1);
+  }
+}
+if (!process.env.OWNER_EMAIL || !process.env.OWNER_PASSWORD) {
+  console.warn('OWNER_EMAIL / OWNER_PASSWORD are empty in server/.env, so owner login will not work.');
 }
 
 // Gemini client. The real API key stays here on the server only.
@@ -56,6 +64,9 @@ app.get('/api/token', async (req, res) => {
               voiceConfig: { prebuiltVoiceConfig: { voiceName: VOICE } },
             },
             tools,
+            // Send us the text of what the customer said and what Priya said.
+            inputAudioTranscription: {},
+            outputAudioTranscription: {},
           },
         },
       },
@@ -91,10 +102,28 @@ app.post('/api/bookings', async (req, res) => {
   }
 });
 
-// Latest 20 bookings, handy for testing in the browser.
-app.get('/api/bookings', async (req, res) => {
-  const bookings = await Booking.find().sort({ createdAt: -1 }).limit(20);
-  res.json(bookings);
+// The browser sends the transcript here when a call ends.
+app.post('/api/calls', async (req, res) => {
+  try {
+    const result = await saveCall(req.body || {});
+    if (result.success) console.log('Call saved:', result.leadType, '-', result.summary);
+    res.status(result.success ? 201 : 400).json(result);
+  } catch (err) {
+    console.error('Call log error:', err.message);
+    res.status(500).json({ success: false, error: 'Could not save call' });
+  }
+});
+
+// Owner login: gives back a JWT. See auth.js.
+app.post('/api/login', login);
+
+// All owner dashboard APIs (protected by JWT). See ownerRoutes.js.
+app.use('/api/owner', ownerRoutes);
+
+// If any API crashes, reply with a simple JSON error instead of an HTML page.
+app.use((err, req, res, next) => {
+  console.error('Server error:', err.message);
+  res.status(500).json({ error: 'Server error' });
 });
 
 // Connect to MongoDB first (database "servicesaathi"), then start the server.
