@@ -246,6 +246,14 @@ servicesaathi/
 
 **Coming soon.**
 
+**How it is deployed:** the whole app runs as **one web service on Render**.
+In production the Express server also serves the built React app (`client/dist`), so the website and the APIs share one URL.
+
+- Build Command: `npm run build` (installs server and client packages and builds the client)
+- Start Command: `npm start` (starts the Express server, which uses Render's `PORT`)
+- Environment variables: the same names as in `server/.env.example`, with `TRUST_PROXY=1`
+- MongoDB Atlas must allow connections from Render (Network Access).
+
 ## 11. Future Scope
 
 - **WhatsApp reminders** for upcoming bookings

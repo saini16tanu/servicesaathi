@@ -1,0 +1,13 @@
+{
+  "name": "servicesaathi",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Hindi AI voice receptionist for bike and car service centres in India",
+  "scripts": {
+    "build": "npm ci --prefix server && npm ci --prefix client --include=dev && npm run build --prefix client",
+    "start": "npm start --prefix server"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}

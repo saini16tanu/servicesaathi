@@ -2,9 +2,13 @@
 // 1. Keeps the Gemini API key safe and gives the browser a short-lived token.
 // 2. Gives APIs to check free slots and save bookings in MongoDB.
 // 3. Saves call logs with an AI summary, and gives owner login + dashboard APIs.
+// 4. In production, also serves the built React app (client/dist), so everything runs from one URL.
 
 import 'dotenv/config'; // reads server/.env into process.env
 import express from 'express';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import mongoose from 'mongoose';
 import { GoogleGenAI, Modality } from '@google/genai';
 import { MODEL, VOICE, buildSystemPrompt } from './receptionist.js';
@@ -23,8 +27,9 @@ app.use(express.json()); // lets us read JSON sent by the browser
 // so the rate limits see the real visitor IP and not the proxy's IP.
 if (process.env.TRUST_PROXY) app.set('trust proxy', Number(process.env.TRUST_PROXY));
 
-// Not 5000: on Mac, port 5000 is already used by AirPlay Receiver.
-const PORT = 5001;
+// Hosting sites like Render give the port in process.env.PORT.
+// Locally we use 5001 (not 5000: on Mac, port 5000 is used by AirPlay Receiver).
+const PORT = process.env.PORT || 5001;
 
 // Stop early with a clear message if a value is missing.
 for (const name of ['GEMINI_API_KEY', 'MONGODB_URI', 'JWT_SECRET']) {
@@ -131,6 +136,27 @@ app.post('/api/login', loginLimit, login);
 
 // All owner dashboard APIs (protected by JWT). See ownerRoutes.js.
 app.use('/api/owner', ownerRoutes);
+
+// Unknown /api address -> JSON 404 (so it never returns the React page by mistake).
+app.use('/api', (req, res) => {
+  res.status(404).json({ error: 'API not found' });
+});
+
+// ----- Serve the React app (only if it has been built with "npm run build") -----
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const clientDist = path.join(__dirname, '..', 'client', 'dist');
+
+if (fs.existsSync(path.join(clientDist, 'index.html'))) {
+  // Files like /assets/index-abc123.js, /favicon.svg, /mic-processor.js
+  app.use(express.static(clientDist));
+
+  // Any other page (/, /login, /dashboard...) gets index.html, and React Router shows the right page.
+  // This is why refreshing /dashboard works.
+  app.get('/{*page}', (req, res) => {
+    res.sendFile(path.join(clientDist, 'index.html'));
+  });
+  console.log('Serving React app from client/dist');
+}
 
 // If any API crashes, reply with a simple JSON error instead of an HTML page.
 app.use((err, req, res, next) => {
