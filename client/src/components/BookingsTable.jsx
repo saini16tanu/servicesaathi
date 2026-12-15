@@ -44,6 +44,7 @@ export default function BookingsTable({ bookings, filter, onFilterChange, onStat
           <table className="w-full text-left text-sm">
             <thead className="bg-slate-50 text-xs uppercase text-slate-500">
               <tr>
+                <th className="px-4 py-3">Booking ID</th>
                 <th className="px-4 py-3">Date</th>
                 <th className="px-4 py-3">Time</th>
                 <th className="px-4 py-3">Name</th>
@@ -57,6 +58,9 @@ export default function BookingsTable({ bookings, filter, onFilterChange, onStat
             <tbody className="divide-y divide-slate-100">
               {bookings.map((b) => (
                 <tr key={b._id} className="hover:bg-slate-50">
+                  <td className="px-4 py-3 whitespace-nowrap font-mono text-xs font-semibold text-slate-700 tabular-nums">
+                    {b.bookingId || '—'}
+                  </td>
                   <td className="px-4 py-3 whitespace-nowrap">{formatDate(b.date)}</td>
                   <td className="px-4 py-3 whitespace-nowrap">{formatTime(b.time)}</td>
                   <td className="px-4 py-3 font-medium text-slate-800">{b.name}</td>

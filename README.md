@@ -95,11 +95,13 @@ ServiceSaathi is a college project. It is not connected to Flai in any way and d
 
 ## 6. Screenshots
 
-> Screenshots will be added soon.
-
-| Home page | Live call | Owner dashboard |
+| Home page | How it works | Live call & booking ticket |
 |---|---|---|
-| ![Home page](screenshots/home.png) | ![Live call](screenshots/call.png) | ![Owner dashboard](screenshots/dashboard.png) |
+| ![Home page](screenshots/home.png) | ![How it works](screenshots/how-it-works.png) | ![Live call](screenshots/call.png) |
+
+| Owner login | Owner dashboard |
+|---|---|
+| ![Owner login](screenshots/login.png) | ![Owner dashboard](screenshots/dashboard.png) |
 
 ## 7. Tech Stack
 
@@ -244,7 +246,7 @@ servicesaathi/
 
 ## 10. Live Deployment
 
-**Coming soon.**
+Live app: [https://servicesaathi.tanusaini.online](https://servicesaathi.tanusaini.online)
 
 **How it is deployed:** the whole app runs as **one web service on Render**.
 In production the Express server also serves the built React app (`client/dist`), so the website and the APIs share one URL.

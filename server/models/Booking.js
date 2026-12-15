@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 
 const bookingSchema = new mongoose.Schema(
   {
+    bookingId: { type: String, unique: true, sparse: true }, // short ticket code e.g. "SS-1042"
     name: { type: String, required: true },
     phone: { type: String, required: true }, // 10-digit mobile number
     vehicleType: { type: String, enum: ['bike', 'scooter', 'car'], required: true },

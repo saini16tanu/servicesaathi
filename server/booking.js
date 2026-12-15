@@ -1,6 +1,7 @@
 // Booking rules: which slots are free, and saving a new booking.
 // Messages are in English because they go to Gemini, and Priya explains them in Hindi.
 
+import crypto from 'node:crypto';
 import Booking from './models/Booking.js';
 import { centre, allSlots, priceListFor } from './data/serviceCentre.js';
 import { todayInIndia, hourNowInIndia, isValidDate, dayName, addDays } from './dates.js';
@@ -51,6 +52,15 @@ export async function getAvailableSlots(date) {
   return { date, day: dayName(date), available: true, freeSlots };
 }
 
+// Generates a short unique ticket code like "SS-1042".
+async function generateBookingId() {
+  for (let i = 0; i < 10; i++) {
+    const code = `SS-${crypto.randomInt(1000, 10000)}`;
+    if (!(await Booking.exists({ bookingId: code }))) return code;
+  }
+  return `SS-${crypto.randomInt(10000, 100000)}`;
+}
+
 // Tool 2: book_appointment(...)
 export async function createBooking(input) {
   const { name, vehicleModel, service, date, time } = input;
@@ -95,7 +105,9 @@ export async function createBooking(input) {
   }
 
   // All good, save it.
+  const bookingId = await generateBookingId();
   const booking = await Booking.create({
+    bookingId,
     name: name.trim(),
     phone,
     vehicleType,
@@ -111,6 +123,7 @@ export async function createBooking(input) {
     success: true,
     booking: {
       id: booking._id.toString(),
+      bookingId: booking.bookingId,
       name: booking.name,
       phone: booking.phone,
       vehicleType: booking.vehicleType,
