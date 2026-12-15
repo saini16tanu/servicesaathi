@@ -33,7 +33,8 @@ function ListeningDot() {
   );
 }
 
-export default function CallStatus({ phase }) {
+// labels is optional: Munshi passes its own words, Priya uses LABELS above.
+export default function CallStatus({ phase, labels = LABELS }) {
   return (
     <div className="flex items-center justify-center gap-3 rounded-full bg-slate-100 px-4 py-2">
       {phase === 'speaking' && <SoundWave />}
@@ -41,7 +42,7 @@ export default function CallStatus({ phase }) {
       {(phase === 'connecting' || phase === 'working') && (
         <Loader2 size={22} className="animate-spin text-brand-600" />
       )}
-      <span className="text-sm font-medium text-slate-700">{LABELS[phase]}</span>
+      <span className="text-sm font-medium text-slate-700">{labels[phase]}</span>
     </div>
   );
 }

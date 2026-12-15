@@ -8,6 +8,7 @@ import Call from './models/Call.js';
 import { requireOwner } from './auth.js';
 import { priceListFor } from './data/serviceCentre.js';
 import { todayInIndia } from './dates.js';
+import munshiRoutes from './munshiRoutes.js';
 
 const router = express.Router();
 router.use(requireOwner); // protect every route below
@@ -66,5 +67,8 @@ router.get('/calls', async (req, res) => {
   const calls = await Call.find().sort({ createdAt: -1 }).limit(50);
   res.json(calls);
 });
+
+// Munshi voice assistant APIs (also protected by requireOwner above).
+router.use('/munshi', munshiRoutes);
 
 export default router;

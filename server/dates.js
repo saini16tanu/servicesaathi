@@ -33,3 +33,26 @@ export function addDays(date, days) {
   d.setUTCDate(d.getUTCDate() + days);
   return d.toISOString().slice(0, 10);
 }
+
+// This week, Monday to Sunday (India time): { from: "2026-12-14", to: "2026-12-20" }
+export function thisWeekInIndia() {
+  const today = todayInIndia();
+  const daysSinceMonday = (new Date(today + 'T00:00:00Z').getUTCDay() + 6) % 7;
+  const from = addDays(today, -daysSinceMonday);
+  return { from, to: addDays(from, 6) };
+}
+
+// This month, 1st to last day (India time): { from: "2026-12-01", to: "2026-12-31" }
+export function thisMonthInIndia() {
+  const today = todayInIndia();
+  const from = today.slice(0, 8) + '01';
+  const nextMonth = new Date(from + 'T00:00:00Z');
+  nextMonth.setUTCMonth(nextMonth.getUTCMonth() + 1);
+  return { from, to: addDays(nextMonth.toISOString().slice(0, 10), -1) };
+}
+
+// Start of a day in India as a real time, e.g. "2026-12-14" -> 2026-12-13T18:30:00Z
+// Used to find calls (saved with createdAt) that happened on Indian dates.
+export function startOfDayInIndia(date) {
+  return new Date(date + 'T00:00:00+05:30');
+}

@@ -5,6 +5,7 @@ import { ownerFetch, logout } from '../ownerApi.js';
 import BookingsTable from '../components/BookingsTable.jsx';
 import CallsList from '../components/CallsList.jsx';
 import Logo from '../components/Logo.jsx';
+import MunshiPanel from '../components/MunshiPanel.jsx';
 
 function StatCard({ label, value, note }) {
   return (
@@ -24,6 +25,7 @@ export default function Dashboard() {
   const [filter, setFilter] = useState('today');
   const [error, setError] = useState('');
   const [refreshKey, setRefreshKey] = useState(0); // change it to load data again
+  const [munshiOpen, setMunshiOpen] = useState(false); // is the Munshi panel showing?
 
   // Load everything when the page opens, when the filter changes, or on refresh.
   useEffect(() => {
@@ -66,7 +68,14 @@ export default function Dashboard() {
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between p-4">
           <Logo title="ServiceSaathi Dashboard" subtitle="Sharma Auto Service, Hapur" />
-          <div className="flex gap-2">
+          <div className="flex flex-wrap justify-end gap-2">
+            <button
+              onClick={() => setMunshiOpen(true)}
+              disabled={munshiOpen}
+              className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+            >
+              Munshi se poochho
+            </button>
             <button onClick={refresh} className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50">
               Refresh
             </button>
@@ -79,6 +88,15 @@ export default function Dashboard() {
 
       <main className="mx-auto max-w-6xl space-y-6 p-4">
         {error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+
+        {/* Owner's voice assistant. When it changes a booking, reload the table and cards. */}
+        {munshiOpen && (
+          <MunshiPanel
+            onClose={() => setMunshiOpen(false)}
+            onBookingChanged={refresh}
+            onLoggedOut={() => navigate('/login', { replace: true })}
+          />
+        )}
 
         {/* Top cards */}
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">

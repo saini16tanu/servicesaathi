@@ -26,3 +26,6 @@ export const bookingLimit = makeLimit(10, 10, 'Too many booking requests from th
 
 // Owner login: slows down password guessing.
 export const loginLimit = makeLimit(10, 15, 'Too many login attempts. Please wait 15 minutes.');
+
+// Owner's Munshi sessions (each one also creates a Gemini Live session).
+export const munshiTokenLimit = makeLimit(5, 10, 'Sharma ji, bahut zyada baar Munshi ko bulaya gaya. Kripya 10 minute baad dobara try karein.');
