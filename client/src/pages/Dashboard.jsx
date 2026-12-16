@@ -1,11 +1,12 @@
 // Owner dashboard: stats cards, bookings table and recent calls.
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { ownerFetch, logout } from '../ownerApi.js';
 import BookingsTable from '../components/BookingsTable.jsx';
 import CallsList from '../components/CallsList.jsx';
 import Logo from '../components/Logo.jsx';
 import MunshiPanel from '../components/MunshiPanel.jsx';
+import InsightsSection from '../components/InsightsSection.jsx';
 
 function StatCard({ label, value, note }) {
   return (
@@ -42,6 +43,9 @@ export default function Dashboard() {
         else setError(err.message);
       });
   }, [filter, refreshKey, navigate]);
+
+  // Insights uses this when the login has expired.
+  const goToLogin = useCallback(() => navigate('/login', { replace: true }), [navigate]);
 
   function refresh() {
     setRefreshKey((k) => k + 1);
@@ -109,6 +113,9 @@ export default function Dashboard() {
             note={stats ? `${stats.bookedCalls} of ${stats.totalCalls} calls booked` : ''}
           />
         </div>
+
+        {/* Charts, below the top cards and above the bookings table */}
+        <InsightsSection refreshKey={refreshKey} onLoggedOut={goToLogin} />
 
         <BookingsTable bookings={bookings} filter={filter} onFilterChange={setFilter} onStatusChange={changeStatus} />
 

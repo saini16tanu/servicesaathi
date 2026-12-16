@@ -9,6 +9,7 @@ import { requireOwner } from './auth.js';
 import { priceListFor } from './data/serviceCentre.js';
 import { todayInIndia } from './dates.js';
 import munshiRoutes from './munshiRoutes.js';
+import { getInsights } from './insights.js';
 
 const router = express.Router();
 router.use(requireOwner); // protect every route below
@@ -66,6 +67,12 @@ router.patch('/bookings/:id', async (req, res) => {
 router.get('/calls', async (req, res) => {
   const calls = await Call.find().sort({ createdAt: -1 }).limit(50);
   res.json(calls);
+});
+
+// Insights charts. ?days=7 or ?days=30 (anything else -> 7).
+router.get('/insights', async (req, res) => {
+  const days = req.query.days === '30' ? 30 : 7;
+  res.json(await getInsights(days));
 });
 
 // Munshi voice assistant APIs (also protected by requireOwner above).
