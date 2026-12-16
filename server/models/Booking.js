@@ -13,6 +13,8 @@ const bookingSchema = new mongoose.Schema(
     date: { type: String, required: true }, // "YYYY-MM-DD", kept as text to avoid timezone mix-ups
     time: { type: String, required: true }, // slot start time, e.g. "10:00"
     status: { type: String, default: 'confirmed' },
+    conditionNote: { type: String, default: '' }, // short note for special vehicle problems
+    urgent: { type: Boolean, default: false }, // true for unsafe/serious problems
   },
   {
     timestamps: { createdAt: true, updatedAt: false }, // adds createdAt automatically

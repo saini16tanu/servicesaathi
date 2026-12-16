@@ -1,4 +1,5 @@
 // Bookings table with Today / Upcoming / All filter and a status dropdown.
+import { useState } from 'react';
 import { formatDate, formatTime } from '../format.js';
 
 const FILTERS = [
@@ -15,6 +16,8 @@ const STATUS_COLORS = {
 };
 
 export default function BookingsTable({ bookings, filter, onFilterChange, onStatusChange }) {
+  const [expandedId, setExpandedId] = useState(null);
+
   return (
     <section className="rounded-xl bg-white shadow-sm border border-slate-200">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 p-4">
@@ -68,7 +71,28 @@ export default function BookingsTable({ bookings, filter, onFilterChange, onStat
                   <td className="px-4 py-3">
                     {b.vehicleModel} <span className="text-slate-400">({b.vehicleType})</span>
                   </td>
-                  <td className="px-4 py-3">{b.service}</td>
+                  <td className="px-4 py-3">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span>{b.service}</span>
+                      {b.urgent && (
+                        <span className="inline-flex items-center rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-semibold text-red-700 ring-1 ring-inset ring-red-200">
+                          Urgent
+                        </span>
+                      )}
+                    </div>
+                    {b.conditionNote && (
+                      <button
+                        type="button"
+                        onClick={() => setExpandedId((id) => (id === b._id ? null : b._id))}
+                        title={b.conditionNote}
+                        className="mt-1 block max-w-[220px] text-left text-xs text-slate-500 hover:text-slate-700"
+                      >
+                        <span className={expandedId === b._id ? 'whitespace-normal break-words' : 'block truncate'}>
+                          {b.conditionNote}
+                        </span>
+                      </button>
+                    )}
+                  </td>
                   <td className="px-4 py-3 whitespace-nowrap">{b.price != null ? `₹${b.price}` : '-'}</td>
                   <td className="px-4 py-3">
                     <select

@@ -65,6 +65,8 @@ async function generateBookingId() {
 export async function createBooking(input) {
   const { name, vehicleModel, service, date, time } = input;
   const vehicleType = String(input.vehicleType || '').toLowerCase();
+  const conditionNote = String(input.conditionNote || '').trim().slice(0, 200);
+  const urgent = Boolean(input.urgent);
 
   // Keep only digits, then remove +91 or a leading 0.
   let phone = String(input.phone || '').replace(/\D/g, '');
@@ -117,6 +119,8 @@ export async function createBooking(input) {
     date,
     time,
     status: 'confirmed',
+    conditionNote,
+    urgent,
   });
 
   return {
@@ -134,6 +138,8 @@ export async function createBooking(input) {
       day: dayName(booking.date),
       time: booking.time,
       status: booking.status,
+      conditionNote: booking.conditionNote,
+      urgent: booking.urgent,
     },
   };
 }

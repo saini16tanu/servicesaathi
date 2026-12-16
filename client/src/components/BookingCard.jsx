@@ -20,10 +20,17 @@ export default function BookingCard({ booking }) {
           <p className="truncate text-sm font-bold text-slate-900">Sharma Auto Service</p>
           <p className="text-[11px] text-slate-500">Hapur</p>
         </div>
-        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-green-50 px-2.5 py-1 text-[11px] font-semibold text-green-700 ring-1 ring-inset ring-green-200">
-          <Check size={12} strokeWidth={2.5} />
-          Booking confirmed
-        </span>
+        <div className="flex shrink-0 items-center gap-1.5">
+          {booking.urgent && (
+            <span className="inline-flex items-center rounded-full bg-red-50 px-2 py-1 text-[11px] font-semibold text-red-700 ring-1 ring-inset ring-red-200">
+              Urgent
+            </span>
+          )}
+          <span className="inline-flex items-center gap-1 rounded-full bg-green-50 px-2.5 py-1 text-[11px] font-semibold text-green-700 ring-1 ring-inset ring-green-200">
+            <Check size={12} strokeWidth={2.5} />
+            Booking confirmed
+          </span>
+        </div>
       </div>
 
       {/* Prominent Booking ID */}
@@ -44,6 +51,13 @@ export default function BookingCard({ booking }) {
             </p>
           </div>
         ))}
+
+        {booking.conditionNote && (
+          <div className="col-span-2 min-w-0">
+            <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400">Special Condition</p>
+            <p className="mt-0.5 break-words text-sm font-medium text-slate-800">{booking.conditionNote}</p>
+          </div>
+        )}
 
         <div className="col-span-2 flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2">
           <span className="text-xs font-medium uppercase tracking-wide text-slate-500">Amount</span>

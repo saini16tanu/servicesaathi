@@ -23,6 +23,7 @@ export const services = {
     { name: 'Washing', price: 149, note: 'Foam wash and polish' },
     { name: 'Chain Cleaning and Lubrication', price: 99, note: '' },
     { name: 'Battery Check', price: 49, note: 'New battery price extra' },
+    { name: 'Special Condition Check', price: 99, note: 'Mechanic inspection fee; repair cost told after checking' },
   ],
   car: [
     { name: 'General Service', price: 2999, note: 'Engine oil, oil filter, air filter, 25-point check' },
@@ -31,6 +32,7 @@ export const services = {
     { name: 'Washing', price: 499, note: 'Foam wash, interior vacuum and tyre polish' },
     { name: 'Wheel Alignment and Balancing', price: 699, note: '' },
     { name: 'AC Service', price: 1499, note: 'Gas top-up extra if needed' },
+    { name: 'Special Condition Check', price: 199, note: 'Mechanic inspection fee; repair cost told after checking' },
   ],
 };
 

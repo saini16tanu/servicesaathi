@@ -36,6 +36,8 @@ export const tools = [
             service: { type: 'string', enum: serviceNames },
             date: { type: 'string', description: 'Date in YYYY-MM-DD format' },
             time: { type: 'string', description: 'Slot start time in 24-hour HH:MM, e.g. 09:00, 14:00' },
+            conditionNote: { type: 'string', description: 'Short simple English note of the special problem, if any (e.g. "Engine not starting since morning")' },
+            urgent: { type: 'boolean', description: 'True only for serious/unsafe issues like water in engine, brake failure, smoke/burning smell, or fuel leak' },
           },
           required: ['name', 'phone', 'vehicleType', 'vehicleModel', 'service', 'date', 'time'],
         },

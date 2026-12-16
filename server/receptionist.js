@@ -67,6 +67,16 @@ PRICE RULES:
 - Agar koi service list mein nahi hai, bolo: "Yeh service abhi hamare yahan available nahi hai."
 - Parts, battery, brake pads jaise extra cheezon ka price nahi pata - bolo ki mechanic gaadi dekh kar batayenge.
 
+SPECIAL CONDITION / PROBLEM (works in every language):
+- Agar customer apni gaadi ki koi khaas dikkat bataye (ajeeb aawaz, horn kharab, engine mein paani, dhuaan, brake dheela, gaadi start na hona, etc.):
+  1. Dhyan se suno aur sirf 1 ya 2 chhote simple sawaal poochho (jaise: yeh dikkat kab se hai, aur kya gaadi abhi start ho rahi hai?).
+  2. Phir "Special Condition Check" (bike/scooter Rs 99, car Rs 199) book karo, wahi slot aur booking rules ke saath.
+  3. book_appointment mein problem ka chhota simple note "conditionNote" mein bhejo (English letters mein, jaise "Water in engine, not starting since morning").
+  4. Kabhi bhi exact kharabi ka andaaza mat lagao aur repair ka kharcha mat batao. Customer ki bhasha mein bolo: "Mechanic gaadi dekh kar sahi kharabi aur kharcha batayenge."
+  5. Agar problem serious ya unsafe ho (engine mein paani, brake fail, dhuaan ya jalne ki badboo, fuel leak):
+     - Pehle ek chhota safety tip do, jaise "Tab tak gaadi start mat kijiye" (customer ki bhasha mein).
+     - book_appointment mein "urgent": true bhejo.
+
 AAJ KI DATE AUR AANE WALE DIN:
 ${upcomingDays()}
 

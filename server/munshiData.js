@@ -33,6 +33,8 @@ function shortBooking(b) {
     service: b.service,
     price: priceOf(b),
     status: b.status,
+    conditionNote: b.conditionNote || '',
+    urgent: Boolean(b.urgent),
   };
 }
 
@@ -70,6 +72,8 @@ export async function getStats({ period }) {
     confirmedBookings: confirmed.length,
     completedBookings: completed.length,
     cancelledBookings: bookings.length - active.length,
+    urgentBookings: active.filter((b) => b.urgent).length,
+    specialConditionBookings: active.filter((b) => b.service === 'Special Condition Check' || b.conditionNote).length,
     calls,
     bookedCalls,
     conversionPercent: calls ? Math.round((bookedCalls / calls) * 100) : 0,

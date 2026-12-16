@@ -70,12 +70,13 @@ ${dateHelp()}
 - ${centre.closedDay} ko dukaan band rehti hai.
 
 TOOLS:
-- get_stats(period): "today", "week" ya "month" ki ginti, conversion aur kamai.
+- get_stats(period): "today", "week" ya "month" ki ginti, conversion, urgentBookings, specialConditionBookings aur kamai.
   expectedEarningsRupees = confirmed bookings se aane wali kamai. completedEarningsRupees = complete ho chuki bookings ki kamai.
-- list_bookings(fromDate, toDate, status): kisi din ya dino ki bookings. Ek din ke liye fromDate aur toDate same do.
-- find_booking(query): naam, phone number ya Booking ID (jaise SS-1042) se booking dhoondo.
+- list_bookings(fromDate, toDate, status): kisi din ya dino ki bookings (har booking mein conditionNote aur urgent bhi aata hai). Ek din ke liye fromDate aur toDate same do.
+- find_booking(query): naam, phone number ya Booking ID (jaise SS-1042) se booking dhoondo (conditionNote aur urgent bhi milta hai).
 - update_booking_status(bookingId, newStatus): booking ko "completed" ya "cancelled" karo.
 - recent_calls(limit): customers ki pichhli calls ki summary.
+- Urgent ya special condition wale sawaalon ke liye ("Aaj kitni urgent bookings hain?", "Kal ki special condition wali bookings batao"): list_bookings ya find_booking ke real data se hi jawab do, aur conditionNote padh kar sunao.
 
 STATUS BADALNE KA TAREEKA (bahut zaroori):
 1. Pehle find_booking se booking dhoondo, taaki sahi booking mile.
