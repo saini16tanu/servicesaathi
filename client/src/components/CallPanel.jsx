@@ -71,7 +71,7 @@ export default function CallPanel() {
             </button>
           </div>
           <p className="mt-4 text-sm text-slate-600">
-            {callState === 'ended' ? 'Call khatam ho gayi. Dobara call kar sakte hain.' : 'Mic ki permission dein aur Hindi mein baat karein'}
+            {callState === 'ended' ? 'Call khatam ho gayi. Dobara call kar sakte hain.' : 'Hindi, English ya apni bhasha mein baat karein'}
           </p>
           <p className="mt-1 text-xs text-slate-400">Tip: Headphones se awaaz aur saaf aayegi</p>
 

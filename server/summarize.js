@@ -37,8 +37,9 @@ export async function summarizeCall(transcript) {
     model: SUMMARY_MODEL,
     contents:
       'This is a phone call between a customer and Priya, the AI receptionist of Sharma Auto Service, Hapur ' +
-      '(bike/scooter/car service centre). The call may be in Hindi or Hinglish.\n' +
-      'Read it and fill the JSON fields. Write the summary in simple English.\n\n' +
+      '(bike/scooter/car service centre). The call may be in Hindi, Hinglish, English or any other Indian language.\n' +
+      'Read it and fill the JSON fields. ALWAYS write the summary, vehicle and service in simple English,\n' +
+      'whatever language the call was in.\n\n' +
       conversation,
     config: {
       responseMimeType: 'application/json', // ask for JSON, not normal text
